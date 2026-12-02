@@ -90,6 +90,8 @@ Fuente: <https://xkcd.com/135/>
 
 ## Examen 4
 * [Cuestionario](cuestionario_ex_4.md)
+
+Para el tema de integración numérica:
 * Libros recomendados:
     - Chapra, S. C. & Canale, R. P. (2021). Numerical Methods for Engineers (8th ed.). McGraw-Hill.
     - Burden, R. L., Faires, J. D., & Burden, A. M. (2011). *[Numerical analysis](https://faculty.ksu.edu.sa/sites/default/files/numerical_analysis_9th.pdf)* (9th ed.). Cengage Learning.
@@ -100,6 +102,10 @@ Fuente: <https://xkcd.com/135/>
     - [Gaussian quadrature](https://en.wikipedia.org/wiki/Gaussian_quadrature)
     - [Gauss-Legendre quadrature](https://en.wikipedia.org/wiki/Gauss%E2%80%93Legendre_quadrature)
     - [Improper integral](https://en.wikipedia.org/wiki/Improper_integral)
+
+Para el tema de Monte Carlo:
+* Libros recomendados:
+    - FALTA
 
 <!---
 * Capítulos 13 y 14 Optimización (páginas 350--394) del libro [Chapra & Canale (2020). Numerical Methods for Engineers (8ed). McGraw-Hill](https://mrce.in/ebooks/Numerical%20Methods%20for%20Engineers%208th%20Ed.pdf). 
