@@ -38,6 +38,109 @@ Para cada integrando proponga el método más adecuado y justifique:
 1. Datos tabulados con espaciado desigual.
 1. Un polinomio de grado 9.
 
+---
+
+## Repaso de variables aleatorias y distribuciones de probabilidad 
+Las preguntas de esta seccion tienen 3x más probabilidad de aparecer en el examen que las otras preguntas.
+
+1. Defina matemáticamente qué es un espacio muestral y qué es una medida de probabilidad. ¿Qué propiedades debe cumplir una medida de probabilidad? ¿Qué es una variable aleatoria.
+1. ¿Que es una función de distribución acumulada (CDF). ¿Qué propiedades debe cumplir la CDF?
+1. ¿Qué es una función de densidad de probabilidad (PDF) y cómo se relaciona con la CDF? ¿Qué propiedades debe cumplir la PDF?
+1. Defina qué es una función de distribución de probabilidad discreta (PMF) y cómo se relaciona con la CDF. ¿Qué propiedades debe cumplir la PMF?
+1. Defina qué es una función de distribución de probabilidad multivariada y cómo se relaciona con la CDF. ¿Qué propiedades debe cumplir la función de densidad multivariada?
+1. Defina que es la esperanza matemática de una variable aleatoria y cómo se calcula para variables discretas y continuas. ¿Qué propiedades debe cumplir la esperanza matemática?
+1. Defina que es la varianza de una variable aleatoria y cómo se calcula para variables discretas y continuas. ¿Qué propiedades debe cumplir la varianza? 
+1. ¿Qué es la varianza muestral? ¿Por qué en la estimación de la varianza muestral se divide por $N-1$ en lugar de $N$?
+1. ¿Qué son las variables aleatorias independientes? Qué propiedades cumplen las variables aleatorias independientes? Como son las distribuciones de probabilidad de variables aleatorias independientes?
+1. Explique la función de distribucion normal y sus propiedades. ¿Qué es la función de distribución normal multivariada y cuáles son sus propiedades?
+1. Explique la función de distribución exponencial y sus propiedades.
+1. Explique la función de distribución uniforme y sus propiedades.
+1. Explique la función de distribución de Poisson y sus propiedades.
+
+## Números aleatorios verdaderos y entropía
+
+1. Defina qué es un número aleatorio verdadero y mencione cuatro fuentes físicas de las que pueden provenir. 
+1. ¿Qué es la "entropía" en computación en el contexto de la generación de números aleatorios? Mencione al menos cinco fuentes de entropía que puede recolectar un sistema operativo.
+
+## Generadores pseudoaleatorios: semilla y periodo
+
+1. Defina generador pseudoaleatorio y semilla. ¿Qué ocurre si dos ejecuciones de un programa usan exactamente la misma semilla? Explique las ventajas y los riesgos de esa propiedad.
+1. ¿Por qué todo PRNG implementado en un computador tiene necesariamente un periodo finito? Defina periodo.
+1. ¿Qué significa que las propiedades estadísticas de un PRNG de alta calidad sean "virtualmente indistinguibles" de las de una secuencia verdaderamente aleatoria? ¿Implica eso que sea impredecible? Justifique.
+1. ¿Qué propiedades deseables debe cumplir un PRNG? Mencione al menos cinco propiedades.
+1. Qué es un test estadístico para PRNG y qué es una batería de tests. Mencione al menos tres baterías de tests ampliamente usadas y explique brevemente cómo funcionan.
+
+## Generadores criptográficamente seguros (CSPRNG)
+1. Defina CSPRNG y explique en qué se diferencia de un PRNG estándar. Mencione cinco aplicaciones donde se requiere un CSPRNG. ¿Qué módulo estándar de Python debería usarse para su generaion y de dónde obtiene su aleatoriedad?
+1. Con respecto a la seguridad informática, ¿por qué es importante que un CSPRNG sea resistente a ataques de predicción? Un atacante conoce el algoritmo de un generador y observa muchas salidas consecutivas. ¿Qué propiedad deben cumplir los CSPRNG en esa situación y por qué un generador como MT19937 no la cumple?
+1. Menciona al menos tres CSPRNG ampliamente usados y explique brevemente cómo funcionan.
+
+## Generador congruencial lineal (LCG) y RANDU
+1. ¿Explique en detalle la matemática detrás de un generador congruencial lineal (LCG)? Escriba su recurrencia y explique cada parámetro ($m$, $a$, $c$, $X_0$) junto con sus restricciones. 
+1. Con $m=16$, $a=5$, $c=3$ y $X_0=7$, calcule $X_1,\dots,X_5$ y los respectivos $U_i=X_i/m$.
+1. Haga un programa de Python que genere $n$ valores de un LCG con parámetros $m=2^{32}$, $a=1664525$, $c=1013904223$ y semilla $X_0=12345$.
+1. Indique los parámetros del generador RANDU y qué defecto se observa al graficar tres valores consecutivos $(U_n,U_{n+1},U_{n+2})$.
+1. ¿Cuál es la crítica principal a los LCG con respecto a los planos hiperdimensionales? ¿Qué se puede hacer para mejorar la calidad de un LCG? ¿Qué sucede en particular con el generador RANDU?
+1. Mencione las ventajas y desventajas de un LCG. ¿Por qué no es apto para criptografía?
+
+## Mersenne Twister, Xoshiro, PCG y bibliotecas
+1. Explique el algoritmo MT19937: autores, año, periodo, y resultados frente a las baterías Diehard y TestU01. ¿Qué problema presentan dos instancias de MT19937 inicializadas con estados casi idénticos? ¿Qué implicación tiene para elegir semillas en cómputo paralelo? Enumere en qué lenguajes/herramientas MT19937 es (o fue) el generador por defecto y hasta cuándo.
+1. Explique el algoritmo Xoshiro256++: autores, año, periodo, capacidad de «salto» y en qué lenguaje es el generador por defecto. ¿Por qué es útil la capacidad de salto en cómputo paralelo?
+1. Explique el algoritmo PCG64: autores, año, periodo, número de flujos independientes, función de avance y papel como generador por defecto.
+1. ¿Cuáles son los generadores pseudoaleatorios por defecto en Python, NumPy, SciPy, MATLAB y EXCEL? ¿Qué generador se usa en `random` y cuál en `numpy.random`? ¿Qué generador se usa en `scipy.stats` para generar muestras aleatorias de distribuciones de probabilidad?
+
+## Muestreo de variables aleatorias
+1. Explique la idea de muestreo de variables aleatorias y cómo se relaciona con la generación de números aleatorios. ¿Qué es un generador de variables aleatorias y cómo se relaciona con un generador de números aleatorios? ¿Qué es un generador de variables aleatorias de propósito general y cómo se relaciona con un generador de variables aleatorias específico?
+1. Enumere los métodos principales para generar muestras de variables aleatorias y explique brevemente cómo funcionan. ¿Qué método es más eficiente para distribuciones continuas y cuál para distribuciones discretas?
+
+## Muestreo por transformada inversa 
+1. Defina la función inversa generalizada (función cuantil) $F_X^{-1}(u)=\inf\{x\in\mathbb{R}:u\le F_X(x)\}$. ¿Por qué es necesaria si $F_X$ no es invertible en general? Interprete qué ocurre con valores de $u$ dentro de un salto de $F_X$. ¿Qué es el operador matemático $\inf$ y cuál es su diferencia con $\min$?
+1. Enuncie el teorema del muestreo por transformada inversa.
+1. Demuestre el teorema: si $U\sim\text{Unif}[0,1]$, entonces $F_X^{-1}(U)$ tiene CDF $F_X$. Use la equivalencia $F_X^{-1}(u)\le x\iff u\le F_X(x)$. Esta demostración se encuentra en [Wikipedia](https://en.wikipedia.org/wiki/Inverse_transform_sampling), seccion `Proof of correctness` (vale por 5 preguntas).
+
+---
+
+1. Deduzca el generador de variables exponenciales de parámetro $\lambda$ por transformada inversa. Justifique por qué se puede usar $-\ln(U)/\lambda$ en lugar de $-\ln(1-U)/\lambda$.
+1. En el código [inverse_transform_sampling.py](***) se usa `rng.uniform(realmin, 1.0, n)`. ¿Por qué se evita $u=0$ y qué es `realmin`?
+1. Enumere tres ventajas del muestreo por transformada inversa. Enumere tres inconvenientes del método y explique por qué la extensión multivariada se vuelve intratable.
+
+## Método de aceptación-rechazo
+1. Describa el algoritmo de aceptación-rechazo.
+1. Demuestre matemáticamente que este algoritmo genera muestras con CDF $F_X$. Se encuentra en [Wikipedia](https://en.wikipedia.org/wiki/Rejection_sampling), seccion Theory (vale por 5 preguntas). 
+  * *Paso A.* Calcule la probabilidad total de aceptación $P(\text{Aceptado})$ (con $f$ densidad no normalizada y $f\le Mg$).
+  * Paso B.* Calcule la probabilidad conjunta $P(X\le x\text{ y Aceptado})$.
+  * Paso C.* Combine A y B para demostrar que las muestras aceptadas tienen CDF $F_X$.
+  * Demuestre que el número medio de propuestas por muestra aceptada es $M/\int f(y)\,dy$.
+
+---
+
+1. Enumere cuatro ventajas del método acepta-rechazo.  Enumere cuatro inconvenientes del método.
+
+## Muestras gaussianas, Box-Muller, Ziggurat y SciPy
+
+1. ¿Qué métodos se pueden emplear para generar muestras de una distribución normal $\mathcal{N}(\mu,\sigma^2)$?
+1. Detalle el método de Box-Muller y explique cómo se obtiene una muestra de $\mathcal{N}(\mu,\sigma^2)$ a partir de las salidas de Box-Muller.
+1. Demuestre matemáticamente que el método de Box-Muller genera dos normales estándar independientes a partir de dos uniformes independientes. Esta demostracion se puede encontrar [aquí](https://math.nyu.edu/~goodman/teaching/MonteCarlo2005/notes/GaussianSampling.pdf) (vale por 5 preguntas)
+    * Paso A. Escriba las ecuaciones de Box-Muller para obtener $Z_1,Z_2$ a partir de $U_1,U_2\sim\text{Unif}(0,1)$.
+    * Paso B. Muestre que el par $(Z_1,Z_2)$ de normales estándar independientes tiene densidad conjunta con simetría circular.
+    * Paso C. Pase a coordenadas polares y demuestre que $R$ y $\Theta$ son independientes y que $\Theta\sim\text{Unif}[0,2\pi]$.
+    * Paso D. Demuestre que $S=R^2$ sigue una distribución exponencial con media 2 ($\chi^2$ con 2 grados de libertad) y que $F_S(s)=1-e^{-s/2}$.
+    * Paso E. Use la transformada inversa para obtener $R=\sqrt{-2\ln U_1}$ y complete la deducción de las ecuaciones de Box-Muller.
+    * Paso F. A partir de las ecuaciones de Box-Muller, demuestre que $E[Z_1]=0$ y $E[Z_1^2]=1$.
+
+---
+
+1. En `box_muller.py` explique el propósito de `n_pairs=(n+1)//2`, de `np.clip(..., a_min=np.finfo(float).tiny)`, de `np.concatenate` y de `Z[:n]`.
+1. ¿Cómo se obtiene una muestra de $\mathcal{N}(\mu,\sigma^2)$ a partir de las salidas de Box-Muller?
+1. Compare Box-Muller con la transformada inversa directa para la normal. ¿Qué dificultad de esta última evita?
+1. Explique la idea del método de Ziggurat para generar muestras de una distribución normal. ¿Qué ventaja tiene frente a Box-Muller y la transformada inversa directa?
+1. Explique como se usa `scipy.stats` para la generación de muestras de variables aleatorias, calcular la CDF, la PDF y la función cuantil. Calcular la media y la varianza de una distribución. Ilustre con ejemplos pequeños.
+
+## Simulación de Monte Carlo y estimación de integrales
+
+FALTA
+
+
 <!---
 ### 1. Programming questions
 
