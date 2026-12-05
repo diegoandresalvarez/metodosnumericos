@@ -168,6 +168,9 @@ En una red con caminos paralelos, el proyecto suele terminar tarde porque cualqu
   - Tabla o mapa de calor de la utilidad esperada y de la probabilidad de retraso para cada combinación de volquetas y excavadoras.
   - Histograma de la utilidad en la configuración recomendada.
   - Gráfica de convergencia de la utilidad esperada de esa configuración.
+  - Histograma de tiempos de espera.
+  - Tiempo promedio de espera.
+  - Número promedio de volquetas en cola.
 
 Contrato de excavación y transporte de **100.000 m³ en banco** a un botadero ubicado a 8 km. Si la obra supera el plazo, el contratista paga una multa de **COP 30 millones por día de retraso** (como mínimo; hagan un análisis de sensibilidad con COP 40 millones). Datos sugeridos:
 
