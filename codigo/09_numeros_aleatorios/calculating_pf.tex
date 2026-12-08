@@ -1,0 +1,347 @@
+\documentclass[12pt, letterpaper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{parskip}
+
+\usepackage{mathtools} 
+\mathtoolsset{showonlyrefs}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=red,
+    urlcolor=red,
+    pdftitle={Structural Reliability Analysis}
+}
+
+\newtheorem{definition}{Definition}[section]
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\ve}[1]{\boldsymbol{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\Pf}{P_f}
+\newcommand{\ind}{\mathbb{I}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\Pfhat}{\widehat{P}_f}
+
+\title{Structural Reliability Analysis}
+\author{}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Design philosophies}
+
+Structural design must guarantee safe performance under uncertain loads, material strengths, dimensions, and environmental conditions. Because neither structural demand nor structural capacity can be predicted with absolute certainty, engineering codes and analytical frameworks have evolved across three distinct levels of probabilistic sophistication:
+
+\begin{enumerate}
+  \item \emph{Factors of safety (Deterministic methods):} In traditional allowable stress design, all uncertainties in loading, material behavior, and modeling assumptions are absorbed into a single global safety factor $F_s > 1$, requiring that
+  \begin{equation}
+  \text{capacity} \ge F_s \times \text{demand} \quad (\text{e.g., } \text{capacity} \ge 1.5 \times \text{demand}).
+  \end{equation}
+  While simple to apply, this approach treats inherently random quantities as fixed deterministic values. Because it ignores the statistical dispersion (variance) and tail behavior of loads and resistances, the achieved reliability is unknown, and identical safety factors applied to different structural systems can result in vastly different levels of actual risk.
+
+  \item \emph{Semi-probabilistic methods (Load and Resistance Factor Design, LRFD):} Modern structural design codes replace a single global factor with calibrated partial safety factors applied separately to nominal resistances and individual load components. Specifically, design verification requires that the factored resistance exceeds the sum of factored load effects:
+  \begin{equation}
+  \phi R_n \ge \sum_{i} \gamma_i Q_i,
+  \end{equation}
+  where $R_n$ is the nominal resistance, $\phi < 1$ is the resistance reduction factor, $Q_i$ denotes the $i$-th nominal load effect (such as dead, live, wind, or seismic load), and $\gamma_i > 1$ is its corresponding load amplification factor. These partial factors are calibrated probabilistically by code committees to achieve a target reliability level on average across representative classes of structures, without requiring the practicing engineer to perform explicit probabilistic integration for routine designs.
+
+  \item \emph{Probabilistic methods (Full reliability analysis):} At the highest level of rigor, all uncertain variables are modeled explicitly as random variables (or random fields/processes) governed by joint probability distributions, and the probability of failure $\Pf$ is computed directly. This approach is essential for non-standard structures, critical infrastructure, novel materials, and risk-based optimization where code-calibrated partial factors do not apply or where an explicit quantification of structural risk is required.
+\end{enumerate}
+
+\section{The calculation of the probability of failure}
+
+To formalize full probabilistic reliability analysis, we represent the physical uncertainties of the structural system within a %complete 
+probability space $(\Omega, \mathcal{A}, \Pr)$, where $\Omega$ is the sample space of elementary outcomes, $\mathcal{A}$ is a $\sigma$-algebra of measurable events, and $\Pr : \mathcal{A} \to [0, 1]$ is a probability measure.
+
+\subsection{Basic random variables and joint probability distribution}
+
+Let us suppose that the uncertain input parameters governing structural performance are modeled as a $d$-dimensional random vector $\ve{X} : \Omega \to \R^d$. This vector represents the \emph{basic random variables}, which may include applied loads, material properties (e.g., yield strength, elastic modulus), geometric tolerances (e.g., cross-sectional dimensions, initial imperfections), and environmental actions.
+
+Assuming $\ve{X} = (X_1, X_2, \dots, X_d)^T$ is an %absolutely 
+continuous random vector, its probabilistic behavior is completely characterized by its joint cumulative distribution function (CDF),
+\begin{equation}
+F_{\ve{X}}(\ve{x}) = \Pr\left(\bigcap_{k=1}^d \{X_k \leq x_k\}\right),
+\end{equation}
+and its joint probability density function (PDF) $f_{\ve{X}} : \R^d \to [0, \infty)$, which relates to the joint CDF via mixed partial differentiation and satisfies the unit normalization axiom:
+\begin{equation}
+f_{\ve{X}}(\ve{x}) = \frac{\partial^d F_{\ve{X}}(\ve{x})}{\partial x_1 \partial x_2 \cdots \partial x_d}, \qquad \int_{\R^d} f_{\ve{X}}(\ve{x}) \dd\ve{x} = 1.
+\end{equation}
+Throughout our mathematical development, we distinguish between the random vector $\ve{X}$ (uppercase) and a specific deterministic realization $\ve{x} = (x_1, x_2, \dots, x_d)^T \in \R^d$ (lowercase).
+
+\subsection{Limit state function and partitioning of the parameter space}
+
+To evaluate whether a given realization $\ve{x} \in \R^d$ corresponds to acceptable structural behavior or structural failure, we introduce a scalar performance criterion.
+
+\begin{definition}[Limit State Function]
+A \emph{limit state function} (or performance function) is a %Borel-measurable 
+mapping $g : \R^d \to \R$ that evaluates the structural state for any realization $\ve{x} \in \R^d$ of the uncertain input vector. By convention, $g(\ve{x})$ partitions the parameter space $\R^d$ into two disjoint regions:
+\begin{align}
+\mathcal{S} &:= \{ \ve{x} \in \R^d : g(\ve{x}) > 0 \} \quad \text{(Safe Domain)}, \\
+\mathcal{F} &:= \{ \ve{x} \in \R^d : g(\ve{x}) \leq 0 \} \quad \text{(Failure Domain)}.
+\end{align}
+The hypersurface separating these two regions,
+\begin{equation}
+\partial\mathcal{F} := \{\ve{x} \in \R^d : g(\ve{x}) = 0\},
+\end{equation}
+is called the \emph{limit state surface}; it represents the critical threshold where structural capacity exactly equals structural demand.
+\end{definition}
+
+For an elementary analytical component with uncertain resistance $R$ and uncertain load effect $S$, the limit state function takes the simple linear form $g(R, S) = R - S$. In complex engineering systems, however, $g(\ve{x})$ rarely possesses a closed-form algebraic expression. Instead, each evaluation of $g(\ve{x})$ requires solving a coupled system of partial differential equations or a discretized boundary-value problem—such as a nonlinear finite element method equilibrium system,
+\begin{equation}
+\ve{K}(\ve{u}, \ve{x})\ve{u} = \ve{f}(\ve{x}),
+\end{equation}
+and subsequently mapping the resulting structural response field $\ve{u}(\ve{x})$ (e.g., displacements, strains, or internal stresses) to a scalar performance margin $g(\ve{x})$.
+
+\subsection{The failure probability integral and Bernoulli representation}
+
+\begin{definition}[Probability of failure]
+The \emph{probability of failure} $\Pf \in [0, 1]$ is defined as the probability that the random input vector $\ve{X}$ falls within the failure domain $\mathcal{F}$, given by the $d$-dimensional integral:
+\begin{equation}
+\Pf := \Pr(\ve{X} \in \mathcal{F}) = \Pr[g(\ve{X}) \leq 0] = \int_{\mathcal{F}} f_{\ve{X}}(\ve{x}) \dd\ve{x} = \int_{\R^d} \ind_{\mathcal{F}}(\ve{x}) f_{\ve{X}}(\ve{x}) \dd\ve{x},
+\label{eq:pf_integral}
+\end{equation}
+where $\ind[A]$ denotes the \emph{indicator function}, equal to $1$ if condition $A$ holds and $0$ otherwise:
+\begin{equation}
+\ind_{\mathcal{F}}(\ve{x}) = \ind[g(\ve{x}) \leq 0] := \begin{cases} 1 & \text{if } g(\ve{x}) \leq 0, \\ 0 & \text{if } g(\ve{x}) > 0. \end{cases}
+\end{equation}
+\end{definition}
+
+Multiplying the joint density $f_{\ve{X}}(\ve{x})$ by $\ind_{\mathcal{F}}(\ve{x})$ allows us to extend the domain of integration from the implicitly bounded set $\mathcal{F}$ to the entire Euclidean space $\R^d$. This reformulation directly connects structural reliability to statistical expectation.
+
+\begin{proposition}[Bernoulli representation of structural failure] \label{prop:Bernoulli}
+Define the binary random variable $Y := \ind[g(\ve{X}) \leq 0]$. Then $Y$ follows a Bernoulli distribution with success parameter $\Pf$, written $Y \sim \mathrm{Bernoulli}(\Pf)$, and its first two central moments satisfy:
+\begin{equation}
+\Pf = \E_{f_{\ve{X}}}\big[\ind[g(\ve{X}) \leq 0]\big], \qquad \Var_{f_{\ve{X}}}\big(\ind[g(\ve{X}) \leq 0]\big) = \Pf(1 - \Pf).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+By definition of the indicator function, $Y$ takes values exclusively in $\{0, 1\}$, with $\Pr(Y = 1) = \Pr(\ve{X} \in \mathcal{F}) = \Pf$ and $\Pr(Y = 0) = 1 - \Pf$. Applying the definition of expectation with respect to $f_{\ve{X}}$, we obtain:
+\begin{equation}
+\E_{f_{\ve{X}}}[Y] = 1 \cdot \Pr(Y = 1) + 0 \cdot \Pr(Y = 0) = \Pf.
+\end{equation}
+Furthermore, because $Y \in \{0, 1\}$ is idempotent ($Y^2 = Y$), its second raw moment is $\E_{f_{\ve{X}}}[Y^2] = \E_{f_{\ve{X}}}[Y] = \Pf$. Computing the variance immediately gives:
+\begin{equation}
+\Var_{f_{\ve{X}}}(Y) = \E_{f_{\ve{X}}}[Y^2] - \big(\E_{f_{\ve{X}}}[Y]\big)^2 = \Pf - \Pf^2 = \Pf(1 - \Pf).
+\end{equation}
+\end{proof}
+
+\subsection{Mathematical obstacles to analytical and quadrature evaluation}
+
+Although Eq.~\eqref{eq:pf_integral} is conceptually simple, $\mathcal{F}$ lacks a closed-form geometric description whenever $g(\ve{x})$ is defined implicitly via a finite element model. Consequently, $\Pf$ is almost never available in closed analytical form. Moreover, deterministic numerical quadrature rules (such as Gauss-Legendre or Simpson quadrature) are generally intractable due to three fundamental mathematical obstacles:
+
+\begin{enumerate}
+    \item \textbf{Curse of Dimensionality:} Tensor-product numerical quadrature using $m$ integration points along each coordinate axis requires $m^d$ function evaluations, which grows exponentially with the dimension $d$. Even for a modest problem with $d = 15$ random variables and $m = 5$ quadrature nodes per dimension, $5^{15} \approx 3.05 \times 10^{10}$ finite element runs would be required.
+    \item \textbf{Implicit Topology of $\mathcal{F}$:} The limit state surface $\partial\mathcal{F}$ is known only pointwise through evaluations of $g(\ve{x})$. In nonlinear structural mechanics—such as buckling, plastic collapse, or system-level progressive failure—$\partial\mathcal{F}$ may be non-smooth (having corners where multiple failure modes intersect), %strongly non-convex, 
+    or even composed of disconnected failure regions. Furthermore, the integrand $\ind_{\mathcal{F}}(\ve{x}) f_{\ve{X}}(\ve{x})$ exhibits a jump discontinuity across $\partial\mathcal{F}$, severely degrading the convergence rates of classical smooth quadrature rules.
+    \item \textbf{Non-Gaussianity and Correlation:} The basic random variables $\ve{X}$ rarely follow independent Gaussian distributions. Instead, $f_{\ve{X}}(\ve{x})$ frequently exhibits heavy or bounded non-normal marginal tails (e.g., lognormal, Gumbel, or Weibull distributions) coupled through nonlinear dependence structures modeled via copulas, preventing analytical separation of variables.
+\end{enumerate}
+
+\section{Crude Monte Carlo Simulation}
+
+Crude Monte Carlo Simulation (MCS) provides a dimension-independent, statistical estimator for the failure probability $\Pf$. Because MCS relies strictly on point-wise evaluations of the limit state function $g(\ve{x})$, it imposes no regularity assumptions on the geometry %or topology 
+of the failure domain $\mathcal{F}$, such as smoothness, convexity, or connectedness. %—nor does it require linearizing $g(\ve{x})$ around a design point. 
+Consequently, MCS serves as the gold-standard reference solution for benchmarking approximate reliability algorithms and validating surrogate models.
+
+\subsection{Estimator Formulation and Statistical Moments}
+
+To estimate the probability of failure $\Pf$ numerically, we draw a sequence of $N$ independent and identically distributed (i.i.d.) random vectors $\{\ve{X}^{(1)}, \ve{X}^{(2)}, \dots, \ve{X}^{(N)}\}$ from the joint probability density function $f_{\ve{X}}(\ve{x})$, yielding observed realizations $\{\ve{x}^{(i)}\}_{i=1}^N$. For each sample, we evaluate the limit state function and define a binary failure indicator:
+\begin{equation}
+Y_i := \ind_{\mathcal{F}}(\ve{X}^{(i)}) = \ind[g(\ve{X}^{(i)}) \leq 0] = 
+\begin{cases}
+1, & \text{if } g(\ve{X}^{(i)}) \leq 0 \quad (\text{failure}),\\[2mm]
+0, & \text{otherwise} \quad (\text{safe}).
+\end{cases}
+\end{equation}
+Because the samples are independent and each trial lands in the failure domain $\mathcal{F}$ with probability $\Pf$, according to Proposition~\ref{prop:Bernoulli}, the indicators $Y_1, Y_2, \dots, Y_N$ form a sequence of i.i.d.\ Bernoulli random variables with parameter $\Pf \in (0, 1)$, denoted $Y_i \stackrel{\text{i.i.d.}}{\sim} \mathrm{Bernoulli}(\Pf)$. Each individual trial therefore has mean and variance
+\begin{equation}
+\E[Y_i] = \Pf, \qquad \Var(Y_i) = \Pf(1 - \Pf).
+\end{equation}
+
+The Crude Monte Carlo estimator $\Pfhat$ of the probability of failure is simply the empirical fraction of observed failures—that is, the sample mean of the Bernoulli indicators:
+\begin{equation}
+\Pfhat := \frac{1}{N} \sum_{i=1}^{N} Y_i = \frac{1}{N} \sum_{i=1}^{N} \ind[g(\ve{x}^{(i)}) \leq 0] = \frac{N_F}{N}, \qquad N_F := \#\big\{i \in \{1,\dots,N\} : g(\ve{x}^{(i)}) \leq 0\big\},
+\label{eq:mcs_estimator}
+\end{equation}
+where $N_F$ is the total number of failures observed across the $N$ structural evaluations. Since $\E[N_F] = N\Pf$, observing an average of $N_F$ failure events requires $N = N_F / \Pf$ simulations; in particular, one needs roughly $1/\Pf$ samples just to observe a single failure on average.
+
+Because $\Pfhat$ is the average of $N$ i.i.d.\ Bernoulli trials, its fundamental statistical properties follow directly from classical probability theory:
+
+\paragraph{1. Unbiasedness.}
+By the linearity of expectation, the expected value of the estimator equals the true probability of failure for any sample size $N \geq 1$:
+\begin{equation}
+\E[\Pfhat] = \E\left[\frac{1}{N}\sum_{i=1}^{N} Y_i\right] = \frac{1}{N}\sum_{i=1}^{N} \E[Y_i] = \frac{1}{N}\sum_{i=1}^{N} \Pf = \Pf.
+\end{equation}
+Thus, $\Pfhat$ exhibits no bias: across repeated independent simulation campaigns, its average value converges on the exact $\Pf$.
+
+\paragraph{2. Exact Variance and Dimension Independence.}
+Because the indicators $\{Y_i\}_{i=1}^N$ are mutually independent, the variance is:
+\begin{equation}
+\Var(\Pfhat) = \Var\left(\frac{1}{N}\sum_{i=1}^{N} Y_i\right) = \frac{1}{N^2}\sum_{i=1}^{N} \Var(Y_i) = \frac{N\Pf(1 - \Pf)}{N^2} = \frac{\Pf(1 - \Pf)}{N}.
+\label{eq:mcs_variance}
+\end{equation}
+In structural reliability applications, failure is a rare event ($\Pf \ll 1$), so $1 - \Pf \approx 1$ and the variance simplifies to the approximation $\Var(\Pfhat) \approx \Pf / N$. Remarkably, Eq.~\eqref{eq:mcs_variance} does not depend on the dimension $d$ of the random input vector $\ve{X}$. Unlike deterministic numerical quadrature, Crude MCS does not suffer from the ``curse of dimensionality'' in its statistical convergence rate (although the computational cost of evaluating $g(\ve{x})$ once may still grow with $d$).
+
+\paragraph{3. Mean-Square Convergence Rate.}
+For any unbiased estimator, the mean squared error (MSE), which is a measure of the average squared difference between the estimator and the true value, coincides with its variance:
+\begin{equation}
+\operatorname{MSE}(\Pfhat) = \E\big[(\Pfhat - \Pf)^2\big] = \underbrace{\vphantom{\big(}\Var(\Pfhat)}_{\text{variance}} + \underbrace{\big(\E[\Pfhat] - \Pf\big)^2}_{\text{bias}^2} = \frac{\Pf(1 - \Pf)}{N} = \mathcal{O}(N^{-1}).
+\end{equation}
+The first equality is the bias--variance decomposition (see \url{https://en.wikipedia.org/wiki/Mean_squared_error} for a demonstration). Taking the square root shows that the root-mean-square error (RMSE), $\sqrt{\Var(\Pfhat)}$, decays at the rate $\mathcal{O}(N^{-1/2})$. Practically, this means that reducing the standard error by half requires quadrupling the number of structural evaluations $N$.
+
+\paragraph{4. Strong Consistency.}
+Since $\E[Y_i] = \Pf < \infty$ and the indicators $\{Y_i\}_{i=1}^N$ are i.i.d., the Strong Law of Large Numbers guarantees that the sample average converges almost surely to the true expectation as the sample size grows:
+\begin{equation}
+\Pfhat = \frac{1}{N}\sum_{i=1}^{N} Y_i \xrightarrow{\text{a.s.}} \Pf \quad \text{as } N \to \infty.
+\end{equation}
+In other words, %with probability $1$,
+a single infinitely long Monte Carlo run will recover the exact failure probability.
+
+\paragraph{5. Asymptotic Normality.}
+Because $\Pf \in (0, 1)$, each Bernoulli indicator has strictly positive, finite variance $\sigma^2 = \Pf(1 - \Pf)$. Applying the Lindeberg--L\'evy Central Limit Theorem to the sample mean $\Pfhat$ establishes that the estimation error, scaled by $\sqrt{N}$, converges in distribution to a zero-mean normal random variable whose variance matches that of a single Bernoulli trial:
+\begin{equation}
+\sqrt{N}\big(\Pfhat - \Pf\big) \xrightarrow{d} \mathcal{N}\big(0,\, \Pf(1 - \Pf)\big) \quad \text{as } N \to \infty. \label{eq:clt1}
+\end{equation}
+Dividing both sides by the standard deviation of this limiting distribution, $\sqrt{\Pf(1 - \Pf)}$, preserves convergence in distribution because it is a positive constant. This yields the standardized form of the Central Limit Theorem:
+\begin{equation}
+\sqrt{N}\,\frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)}} = \frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)/N}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } N \to \infty.
+\label{eq:mcs_clt}
+\end{equation}
+This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. (In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$). %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.)
+
+\paragraph{6. Coefficient of Variation.}
+While the absolute variance $\Var(\Pfhat) \approx \Pf/N$ becomes very small when $\Pf$ is tiny, what matters in engineering design is the error relative to the magnitude of $\Pf$ itself. To measure relative dispersion on a dimensionless scale, we compute the coefficient of variation (c.o.v.) $\delta(\Pfhat)$, defined as the ratio of the standard deviation of the estimator to its expected value:
+\begin{equation}
+\delta(\Pfhat) := \frac{\sqrt{\Var(\Pfhat)}}{\E[\Pfhat]} = \frac{\sqrt{\Pf(1 - \Pf)/N}}{\Pf} = \sqrt{\frac{1 - \Pf}{N\Pf}} \approx \frac{1}{\sqrt{N\Pf}}.
+\label{eq:mcs_cov}
+\end{equation}
+Equation~\eqref{eq:mcs_cov} exposes the central practical limitation of Crude MCS in structural reliability: when $\Pf$ is very small, the relative error $\delta(\Pfhat)$ remains large unless the expected number of observed failures $N\Pf$ is sufficiently large. %In that rare-event regime, both the relative precision and the normal approximation deteriorate rapidly, motivating the variance-reduction and surrogate-modeling techniques introduced later.
+
+
+\subsection{Asymptotic Confidence Intervals and Sample Complexity}
+
+%Notice that the failure count $S_N := \sum_{i=1}^N Y_i$ follows a $\mathrm{Binomial}(N, \Pf)$ distribution.\footnote{The binomial distribution is a discrete probability distribution that gives the probability of getting a specific number of ``successes'' across a set number of independent yes-or-no trials. You write it as $B(N, p)$, where $N$ is the number of trials and $p$ is the probability of success on a single trial.} For sufficiently large $N$ such that $N\Pf \gg 1$ (a standard rule of thumb is $N\Pf \geq 10$), the binomial distribution is well approximated by a Gaussian distribution via the central limit theorem~\eqref{eq:clt1}.
+
+Let $\Phi(\cdot)$ denote the cumulative distribution function of the standard normal distribution $\mathcal{N}(0,1)$, and let $z_{1 - \alpha/2} := \Phi^{-1}(1 - \alpha/2)$ be its $(1 - \alpha/2)$-quantile at significance level $\alpha \in (0, 1)$. %By Slutsky's Theorem, 
+Replacing the unknown true variance $\Pf(1 - \Pf)$ in Eq.~\eqref{eq:mcs_clt} with 
+%its consistent plug-in estimator 
+$\Pfhat(1 - \Pfhat)$ %preserves asymptotic normality:
+gives:
+\begin{equation}
+\frac{\Pfhat - \Pf}{\sqrt{\Pfhat(1 - \Pfhat)/N}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } N \to \infty.
+\end{equation}
+Consequently, the asymptotic $(1 - \alpha)$ confidence interval $C(\Pf, 1 - \alpha)$ for the true probability of failure is:
+\begin{equation}
+C(\Pf, 1 - \alpha) = \left[ \Pfhat - z_{1 - \alpha/2}\sqrt{\frac{\Pfhat(1 - \Pfhat)}{N}}, \; \Pfhat + z_{1 - \alpha/2}\sqrt{\frac{\Pfhat(1 - \Pfhat)}{N}} \right].
+\label{eq:mcs_ci}
+\end{equation}
+In particular, setting $\alpha = 0.05$ ($95\%$ confidence level) gives $z_{0.975} \approx 1.96$ (often rounded to $2$ in engineering practice), whereas setting $z = 1$ yields the one-standard-error confidence interval $\Pfhat \pm \sqrt{\Pfhat(1 - \Pfhat)/N}$ corresponding to a confidence level of $1 - \alpha = 2\Phi(1) - 1 \approx 68.27\%$.
+
+%\begin{remark}[Failure of Normal Approximation When $N_F = 0$]
+%If $N$ is too small relative to $1/\Pf$, it is likely that no failures are observed ($N_F = 0$), giving $\Pfhat = 0$. In this regime, Eq.~\eqref{eq:mcs_ci} degenerates to the trivial interval $[0, 0]$, which underestimates uncertainty. When $N_F = 0$, an exact one-sided upper confidence bound at level $1 - \alpha$ is obtained directly from the binomial survival probability $\Pr(N_F = 0) = (1 - \Pf)^N = \alpha$, yielding $\Pf \leq 1 - \alpha^{1/N} \approx -\ln(\alpha)/N$. For $\alpha = 0.05$, this gives the well-known ``Rule of Three'': $\Pf \lesssim 3/N$.
+%\end{remark}
+
+\subsection{Required Number of Samples}
+
+Because structural failure probabilities span several orders of magnitude, absolute error bounds $|\Pfhat - \Pf| \leq \epsilon_{\text{abs}}$ are uninformative: an error of $10^{-4}$ is negligible if $\Pf = 10^{-1}$ but catastrophic if $\Pf = 10^{-5}$. Accuracy must therefore be specified in terms of relative error $|\Pfhat - \Pf|/\Pf$ or the coefficient of variation $\delta(\Pfhat)$.
+
+\begin{proposition}[Sample Size Requirement]\label{prop:N}
+Let $\varepsilon > 0$ be a prescribed relative error tolerance and $\alpha \in (0, 1)$ be a significance level. For sufficiently large $N$, the event $\{|\Pfhat - \Pf| \leq \varepsilon \Pf\}$ holds with asymptotic probability at least $1 - \alpha$ provided that
+\begin{equation}
+  N \geq \left(\frac{z_{1-\alpha/2}}{\varepsilon}\right)^2 \frac{1-\Pf}{\Pf} \approx \left(\frac{z_{1-\alpha/2}}{\varepsilon}\right)^2 \frac{1}{\Pf}.
+  \label{eq:N}
+\end{equation}
+Equivalently, to achieve a target coefficient of variation $\delta(\Pfhat) \leq \delta_0$, the sample size must satisfy
+\begin{equation}
+  N \geq \frac{1 - \Pf}{\delta_0^2 \Pf} \approx \frac{1}{\delta_0^2 \Pf}.
+  \label{eq:N_cov}
+\end{equation}
+In both formulations, the computational complexity scales inversely with the failure probability: $N = \mathcal{O}(1/\Pf)$.
+\end{proposition}
+
+\begin{proof}
+By the central limit theorem~\eqref{eq:clt1}, for large $N$,
+\[
+\Pr\left( |\Pfhat - \Pf| \leq z_{1-\alpha/2} \sqrt{\frac{\Pf(1-\Pf)}{N}} \right) \approx 1 - \alpha.
+\]
+The half-width of this confidence interval is bounded above by the allowable absolute error $\varepsilon \Pf$ if and only if
+\[
+z_{1-\alpha/2} \sqrt{\frac{\Pf(1-\Pf)}{N}} \leq \varepsilon \Pf.
+\]
+Squaring both sides (since all quantities are strictly positive for $\Pf \in (0,1)$) and rearranging for $N$ yields
+\[
+N \geq \frac{z_{1-\alpha/2}^2 \Pf(1-\Pf)}{\varepsilon^2 \Pf^2} = \left(\frac{z_{1-\alpha/2}}{\varepsilon}\right)^2 \frac{1-\Pf}{\Pf},
+\]
+which establishes Eq.~\eqref{eq:N}. Similarly, solving Eq.~\eqref{eq:mcs_cov} for $N$ under the constraint $\delta(\Pfhat) \leq \delta_0$ directly produces Eq.~\eqref{eq:N_cov}.
+\end{proof}
+
+\textbf{Engineering Consequence:} In structural reliability engineering, target failure probabilities for ultimate limit states typically lie within the range $\Pf \in [10^{-6}, 10^{-4}]$. % (corresponding to reliability indices $\beta = -\Phi^{-1}(\Pf) \in [3.72, 4.75]$). 
+Suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \approx 1.96$) that the estimated failure probability $\Pfhat$ lies within $\varepsilon = 0.05$ ($5\%$) of the true value $\Pf$ (equivalently, a target c.o.v.\ of $\delta_0 = \varepsilon / z_{0.975} \approx 0.0255$). The proportionality constant in Eq.~\eqref{eq:N} evaluates to $z_{0.975}^2 / \varepsilon^2 \approx 1536.64$ (or $1600$ if $z_{0.975}$ is rounded to $2$). Table~\ref{tab:mcs_samples} illustrates the resulting sample size requirements across typical reliability regimes.
+
+\begin{table}[htbp]
+\centering
+\caption{Minimum required sample size $N$ for Crude MCS to achieve a $95\%$ confidence level ($\alpha = 0.05$) within a $5\%$ relative error tolerance ($\varepsilon = 0.05$).}
+\label{tab:mcs_samples}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Target $\Pf$ & Required $N$ ($z = 1.96$) & Required $N$ ($z = 2$) \\
+\midrule
+$10^{-2}$ & $1.54 \times 10^{5}$ & $1.60 \times 10^{5}$ \\
+$10^{-4}$ & $1.54 \times 10^{7}$ & $1.60 \times 10^{7}$ \\
+$10^{-6}$ & $1.54 \times 10^{9}$ & $1.60 \times 10^{9}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus, evaluating a typical ultimate limit state requires on the order of $1.54 \times 10^{7}$ to $1.54 \times 10^{9}$ deterministic model evaluations. When each evaluation of $g(\ve{x})$ involves solving a nonlinear finite element boundary-value problem requiring seconds or minutes of CPU time, executing tens of millions to billions of analyses is computationally prohibitive.
+
+\begin{remark}
+Despite its high computational cost for rare events, Crude MCS remains indispensable when no analytical or low-order geometric approximation of the failure boundary $\partial\mathcal{F}$ is available and the dimension $d$ of the random parameter space is large. Because $\Pfhat$ is strictly unbiased and its statistical error is rigorously quantified via Proposition~\ref{prop:N}, Crude MCS results—computed on simplified models or via massive parallelization—are routinely used as the benchmark reference for validating variance reduction and surrogate modeling techniques.
+\end{remark}
+
+\section{Alternative methods}
+
+To overcome the $\mathcal{O}(1/\Pf)$ sample complexity of Crude Monte Carlo Simulation when evaluating rare failure events or computationally expensive limit state functions, several specialized reliability methods have been developed. These methods generally fall into three categories: variance reduction techniques, analytical/asymptotic approximations, and surrogate-assisted approaches.
+
+\begin{itemize}
+    \item \textbf{Variance Reduction Simulation Techniques:}
+    \begin{itemize}
+        \item Importance Sampling (IS) and Adaptive Importance Sampling (AIS)
+        \item Subset Simulation (SS)
+        \item Line Sampling (LS) and Adaptive Line Sampling (ALS)
+        \item Directional Sampling (DS)
+        \item Asymptotic Sampling (AS)
+        \item Stratified Sampling and Latin Hypercube Sampling (LHS)
+        \item Cross-Entropy (CE) Method
+        \item Quasi-Monte Carlo (QMC) and Randomized Quasi-Monte Carlo (RQMC) using low-discrepancy sequences (e.g., Sobol', Halton)
+        \item Local Domain Monte Carlo Simulation
+    \end{itemize}
+    \item \textbf{Analytical and Asymptotic Approximation Methods:}
+    \begin{itemize}
+        \item First-Order Reliability Method (FORM)
+        \item Second-Order Reliability Method (SORM)
+        \item Moment Methods (e.g., Third- and Fourth-Moment Methods)
+    \end{itemize}
+    \item \textbf{Surrogate Models (Metamodels) and Active Learning:}
+    \begin{itemize}
+        \item Polynomial Response Surfaces (PRS)
+        \item Kriging (Gaussian Process Regression) and Active Learning Kriging--Monte Carlo Simulation (AK-MCS)
+        \item Artificial Neural Networks (ANN) and Physics-Informed Neural Networks (PINN)
+        \item Support Vector Machines (SVM) and Support Vector Regression (SVR)
+        \item Polynomial Chaos Expansions (PCE) and Sparse PCE
+    \end{itemize}
+\end{itemize}
+\end{document}
