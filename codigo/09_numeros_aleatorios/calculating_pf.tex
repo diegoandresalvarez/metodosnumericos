@@ -34,7 +34,7 @@
 \newcommand{\Pfhat}{\widehat{P}_f}
 
 \title{Structural Reliability Analysis}
-\author{}
+\author{Diego Andrés Alvarez Marín}
 \date{\today}
 
 \begin{document}
@@ -300,61 +300,78 @@ Finally, multiplying both sides by $N > 0$ and dividing by $\delta_0^2 > 0$ isol
 \end{proof}
 
 Comparing the two expressions, \eqref{eq:N} and~\eqref{eq:N_cov}, shows that setting a confidence interval half-width of $\varepsilon P_f$ at confidence level $1 - \alpha$ is mathematically identical to setting a target coefficient of variation of:
-$$\delta_0 = \frac{\varepsilon}{z_{1 - \alpha/2}}$$
+$$\delta_0 = \frac{\varepsilon}{z_{1 - \alpha/2}}.$$
 
-%For instance, a $5\%$ relative error ($\varepsilon = 0.05$) at $95\%$ confidence ($z_{0.975} \approx 1.96$) corresponds to requiring a coefficient of variation of $\delta_0 \approx 0.05 / 1.96 \approx 0.0255$ ($2.55\%$).
-
-\textbf{Engineering Consequence:} In structural reliability engineering, target failure probabilities for ultimate limit states typically lie within the range $\Pf \in [10^{-6}, 10^{-4}]$. % (corresponding to reliability indices $\beta = -\Phi^{-1}(\Pf) \in [3.72, 4.75]$).
-Suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \approx 1.96$) that the estimated failure probability $\Pfhat$ lies within $\varepsilon = 0.05$ ($5\%$) of the true value $\Pf$ (equivalently, a target c.o.v.\ of $\delta_0 = \varepsilon / z_{0.975} \approx 0.0255$). The proportionality constant in Eq.~\eqref{eq:N} evaluates to $z_{0.975}^2 / \varepsilon^2 \approx 1536.58$ (or $1600$ if $z_{0.975}$ is rounded to $2$). Table~\ref{tab:mcs_samples} illustrates the resulting sample size requirements across typical reliability regimes.
-
-\begin{table}[htbp]
-\centering
-\caption{Minimum required sample size $N$ for Crude MCS to achieve a $95\%$ confidence level ($\alpha = 0.05$) within a $5\%$ relative error tolerance ($\varepsilon = 0.05$).}
-\label{tab:mcs_samples}
-\begin{tabular}{@{}cccc@{}}
-\toprule
-Target $\Pf$ & Required $N$ ($z = 1.96$) & Required $N$ ($z = 2$) \\
-\midrule
-$10^{-2}$ & $1.5212 \times 10^{5}$ & $1.5840 \times 10^{5}$ \\
-$10^{-3}$ & $1.5350 \times 10^{6}$ & $1.5984 \times 10^{6}$ \\
-$10^{-4}$ & $1.5364 \times 10^{7}$ & $1.5998 \times 10^{7}$ \\
-$10^{-5}$ & $1.5366 \times 10^{8}$ & $1.6000 \times 10^{8}$ \\
-$10^{-6}$ & $1.5366 \times 10^{9}$ & $1.6000 \times 10^{9}$ \\
-\bottomrule
-\end{tabular}
+Table~\ref{tab:delta0} shows the values of the coefficient of variation $\delta_0$ for different values of the relative error $\varepsilon$ and a significance level $\alpha$. For instance, a $10\%$ relative error ($\varepsilon = 0.10$) at $95\%$ confidence (significance level 0.05) corresponds to requiring a coefficient of variation of $\delta_0 \approx 0.0510$ ($5.10\%$).
+\begin{table}[htb]
+	\centering
+	\caption{Coefficient of variation $\delta_0$ for a given relative error $\varepsilon$ and a significance level $\alpha$.}
+	\begin{tabular}{@{}ccccccc@{}}
+		\toprule
+		& \multicolumn{6}{c}{Relative error ($\varepsilon$)} \\
+		\cmidrule(l){2-7}
+		$\alpha$ & 0.01 & 0.02 & 0.05 & 0.10 & 0.15 & 0.20 \\
+		\midrule
+		0.01 & 0.0038 & 0.0077 & 0.0194 & 0.0388 & 0.0582 & 0.0776 \\
+		0.02 & 0.0042 & 0.0085 & 0.0214 & 0.0429 & 0.0644 & 0.0859 \\
+		0.05 & 0.0051 & 0.0102 & 0.0255 & 0.0510 & 0.0765 & 0.1020 \\
+		0.10 & 0.0060 & 0.0121 & 0.0303 & 0.0607 & 0.0911 & 0.1215 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:delta0}
 \end{table}
 
+In structural reliability engineering, target failure probabilities for ultimate limit states typically lie within the range $\Pf \in [10^{-6}, 10^{-3}]$. Table~\ref{tab:N_vs_delta0_Pf} illustrates the resulting sample size requirements across typical reliability regimes for different values of the coefficient of variation $\delta_0$. For instance, suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \approx 1.96$) that the estimated failure probability $\Pfhat$ lies within $\varepsilon = 0.05$ ($5\%$) of the true value $\Pf$ (equivalently, a target c.o.v.\ of $\delta_0 = \varepsilon / z_{0.975} \approx 0.0255$, as read from Table~\ref{tab:delta0}). According to Table~\ref{tab:N_vs_delta0_Pf}, the minimum required sample size $N$ for Crude MCS for an expected probability of failure of the order of $10^{-4}$ is $N \approx 1.5 \times 10^7$ deterministic model evaluations. 
+\begin{table}[htb]
+	\centering
+	\caption{Minimum number of samples $N$ to achieve a desired coefficient of variation $\delta_0$ for a given probability of failure $\Pf$.}
+	\begin{tabular}{@{}crrrr@{}}
+		\toprule
+		& \multicolumn{4}{c}{Probability of failure ($\Pf$)} \\
+		\cmidrule(l){2-5}
+		$\delta_0$ & $10^{-6}$ & $10^{-5}$ & $10^{-4}$ & $10^{-3}$ \\
+		\midrule
+		0.004 & 62 499 937 500 & 6 249 937 500 & 624 937 500 & 62 437 499 \\
+		0.006 & 27 777 750 000 & 2 777 749 999 & 277 750 000 & 27 749 999 \\
+		0.008 & 15 624 984 375 & 1 562 484 375 & 156 234 375 & 15 609 374 \\
+		0.012 &  6 944 437 500 &   694 437 499 &  69 437 500 &  6 937 499 \\
+		0.018 &  3 086 416 666 &   308 638 888 &  30 861 111 &  3 083 333 \\
+		0.026 &  1 479 288 461 &   147 927 514 &  14 791 420 &  1 477 810 \\
+		0.039 &    657 461 538 &    65 745 562 &   6 573 964 &    656 804 \\
+		0.057 &    307 786 703 &    30 778 393 &   3 077 562 &    307 479 \\
+		0.083 &    145 158 803 &    14 515 749 &   1 451 444 &    145 013 \\
+		0.122 &     67 186 173 &     6 718 556 &     671 795 &     67 119 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:N_vs_delta0_Pf}
+\end{table}
 %import numpy as np
 %from scipy.stats import norm
+%from tabulate import tabulate
 %
+%# relative error
+%eps   = np.array([0.01, 0.02, 0.05, 0.10, 0.15, 0.20])
 %
-%Pf    = np.logspace(-2, -6, 5)
-%alpha = 0.05
-%eps   = 0.05
+%# 1 - confidence level
+%alpha = err   = np.array([0.01, 0.02, 0.05, 0.10])
 %
-%z = norm.ppf(1 - alpha/2)
-%N = (z/eps)**2 * (1 - Pf)/Pf
-%print(np.c_[Pf, N])
+%z     = norm.ppf(1 - alpha/2)
+%delta = eps/z[:, np.newaxis]
 %
-%[[1e-02 1.52121769e+05]
-% [1e-03 1.53504694e+06]
-% [1e-04 1.53642987e+07]
-% [1e-05 1.53656816e+08]
-% [1e-06 1.53658199e+09]]
+%print(tabulate(delta, showindex=list(alpha), headers=["alpha"]+list(eps)))
 %
-%z = 2
-%N = (z/eps)**2 * (1 - Pf)/Pf
-%print(np.c_[Pf, N])
-%[[1e-02 1.5840000e+05]
-% [1e-03 1.5984000e+06]
-% [1e-04 1.5998400e+07]
-% [1e-05 1.5999840e+08]
-% [1e-06 1.5999984e+09]]
+%# probabilities of failure
+%Pf = np.array([1e-6, 1e-5, 1e-4, 1e-3])
+%
+%# coefficients of variation
+%delta = np.round(np.logspace(-2.411, -0.915, 10), 3)
+%
+%N = ((1 - Pf)/(delta[:,np.newaxis]**2 * Pf)).astype(int)
+%
+%print()
+%print(tabulate(N, showindex=list(delta), headers=["delta"]+list(Pf))) #, floatfmt=".0f"))
 
-
-
-
-Thus, evaluating a typical ultimate limit state requires on the order of $1.5364 \times 10^{7}$ to $1.5366 \times 10^{9}$ deterministic model evaluations. When each evaluation of $g(\ve{x})$ involves solving a nonlinear finite element boundary-value problem requiring seconds or minutes of CPU time, executing tens of millions to billions of analyses is computationally prohibitive.
+When each evaluation of $g(\ve{x})$ involves solving a nonlinear finite element boundary-value problem requiring seconds or minutes of CPU time, executing tens of millions to billions of analyses is computationally prohibitive.
 
 Despite its high computational cost for rare events, Crude MCS remains indispensable when no analytical or low-order geometric approximation of the failure boundary $\partial\mathcal{F}$ is available and the dimension $d$ of the random parameter space is large. Because $\Pfhat$ is strictly unbiased and its statistical error is rigorously quantified via Proposition~\ref{prop:N}, Crude MCS results, computed on simplified models or via massive parallelization, are routinely used as the benchmark reference for validating variance reduction and surrogate modeling techniques.
 
@@ -390,4 +407,8 @@ To overcome the $\mathcal{O}(1/\Pf)$ sample complexity of Crude Monte Carlo Simu
         \item Polynomial Chaos Expansions (PCE) and Sparse PCE
     \end{itemize}
 \end{itemize}
+
+\section{Disclaimer}
+In the preparation of this document, the author used Gemini Hydrogen, a generative artificial intelligence tool, to assist with drafting and editing the text. The author reviewed, verified, and revised all AI-assisted content and takes full responsibility for the accuracy and integrity of the final document.
+
 \end{document}
