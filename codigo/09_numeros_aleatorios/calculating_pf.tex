@@ -70,7 +70,7 @@ probability space $(\Omega, \mathcal{A}, \Pr)$, where $\Omega$ is the sample spa
 
 Let us suppose that the uncertain input parameters governing structural performance are modeled as a $d$-dimensional random vector $\ve{X} : \Omega \to \R^d$. This vector represents the \emph{basic random variables}, which may include applied loads, material properties (e.g., yield strength, elastic modulus), geometric tolerances (e.g., cross-sectional dimensions, initial imperfections), and environmental actions.
 
-Assuming $\ve{X} = (X_1, X_2, \dots, X_d)^T$ is an %absolutely 
+Assuming $\ve{X} = (X_1, X_2, \dots, X_d)^T$ is an %absolutely
 continuous random vector, its probabilistic behavior is completely characterized by its joint cumulative distribution function (CDF),
 \begin{equation}
 F_{\ve{X}}(\ve{x}) = \Pr\left(\bigcap_{k=1}^d \{X_k \leq x_k\}\right),
@@ -85,7 +85,6 @@ Throughout our mathematical development, we distinguish between the random vecto
 
 To evaluate whether a given realization $\ve{x} \in \R^d$ corresponds to acceptable structural behavior or structural failure, we introduce a scalar performance criterion.
 
-\begin{definition}[Limit State Function]
 A \emph{limit state function} (or performance function) is a %Borel-measurable 
 mapping $g : \R^d \to \R$ that evaluates the structural state for any realization $\ve{x} \in \R^d$ of the uncertain input vector. By convention, $g(\ve{x})$ partitions the parameter space $\R^d$ into two disjoint regions:
 \begin{align}
@@ -97,7 +96,6 @@ The hypersurface separating these two regions,
 \partial\mathcal{F} := \{\ve{x} \in \R^d : g(\ve{x}) = 0\},
 \end{equation}
 is called the \emph{limit state surface}; it represents the critical threshold where structural capacity exactly equals structural demand.
-\end{definition}
 
 For an elementary analytical component with uncertain resistance $R$ and uncertain load effect $S$, the limit state function takes the simple linear form $g(R, S) = R - S$. In complex engineering systems, however, $g(\ve{x})$ rarely possesses a closed-form algebraic expression. Instead, each evaluation of $g(\ve{x})$ requires solving a coupled system of partial differential equations or a discretized boundary-value problem—such as a nonlinear finite element method equilibrium system,
 \begin{equation}
@@ -107,7 +105,6 @@ and subsequently mapping the resulting structural response field $\ve{u}(\ve{x})
 
 \subsection{The failure probability integral and Bernoulli representation}
 
-\begin{definition}[Probability of failure]
 The \emph{probability of failure} $\Pf \in [0, 1]$ is defined as the probability that the random input vector $\ve{X}$ falls within the failure domain $\mathcal{F}$, given by the $d$-dimensional integral:
 \begin{equation}
 \Pf := \Pr(\ve{X} \in \mathcal{F}) = \Pr[g(\ve{X}) \leq 0] = \int_{\mathcal{F}} f_{\ve{X}}(\ve{x}) \dd\ve{x} = \int_{\R^d} \ind_{\mathcal{F}}(\ve{x}) f_{\ve{X}}(\ve{x}) \dd\ve{x},
@@ -117,9 +114,8 @@ where $\ind[A]$ denotes the \emph{indicator function}, equal to $1$ if condition
 \begin{equation}
 \ind_{\mathcal{F}}(\ve{x}) = \ind[g(\ve{x}) \leq 0] := \begin{cases} 1 & \text{if } g(\ve{x}) \leq 0, \\ 0 & \text{if } g(\ve{x}) > 0. \end{cases}
 \end{equation}
-\end{definition}
 
-Multiplying the joint density $f_{\ve{X}}(\ve{x})$ by $\ind_{\mathcal{F}}(\ve{x})$ allows us to extend the domain of integration from the implicitly bounded set $\mathcal{F}$ to the entire Euclidean space $\R^d$. This reformulation directly connects structural reliability to statistical expectation.
+Multiplying the joint density $f_{\ve{X}}(\ve{x})$ by $\ind_{\mathcal{F}}(\ve{x})$ allows us to extend the domain of integration from the implicitly bounded set $\mathcal{F}$ to the entire Euclidean space $\R^d$. This reformulation directly connects structural reliability to statistical expectation.\\
 
 \begin{proposition}[Bernoulli representation of structural failure] \label{prop:Bernoulli}
 Define the binary random variable $Y := \ind[g(\ve{X}) \leq 0]$. Then $Y$ follows a Bernoulli distribution with success parameter $\Pf$, written $Y \sim \mathrm{Bernoulli}(\Pf)$, and its first two central moments satisfy:
@@ -144,8 +140,10 @@ Furthermore, because $Y \in \{0, 1\}$ is idempotent ($Y^2 = Y$), its second raw 
 Although Eq.~\eqref{eq:pf_integral} is conceptually simple, $\mathcal{F}$ lacks a closed-form geometric description whenever $g(\ve{x})$ is defined implicitly via a finite element model. Consequently, $\Pf$ is almost never available in closed analytical form. Moreover, deterministic numerical quadrature rules (such as Gauss-Legendre or Simpson quadrature) are generally intractable due to three fundamental mathematical obstacles:
 
 \begin{enumerate}
-    \item \textbf{Curse of Dimensionality:} Tensor-product numerical quadrature using $m$ integration points along each coordinate axis requires $m^d$ function evaluations, which grows exponentially with the dimension $d$. Even for a modest problem with $d = 15$ random variables and $m = 5$ quadrature nodes per dimension, $5^{15} \approx 3.05 \times 10^{10}$ finite element runs would be required.
-    \item \textbf{Implicit Topology of $\mathcal{F}$:} The limit state surface $\partial\mathcal{F}$ is known only pointwise through evaluations of $g(\ve{x})$. In nonlinear structural mechanics—such as buckling, plastic collapse, or system-level progressive failure—$\partial\mathcal{F}$ may be non-smooth (having corners where multiple failure modes intersect), %strongly non-convex, 
+    \item \textbf{Curse of Dimensionality:} 
+    %Tensor-product n
+    Numerical quadrature using $m$ integration points along each coordinate axis requires $m^d$ function evaluations, which grows exponentially with the dimension $d$. Even for a modest problem with $d = 15$ random variables and $m = 5$ quadrature nodes per dimension, $5^{15} \approx 3.05 \times 10^{10}$ finite element runs would be required.
+    \item \textbf{Implicit Topology of $\mathcal{F}$:} The limit state surface $\partial\mathcal{F}$ is known only pointwise through evaluations of $g(\ve{x})$. In nonlinear structural mechanics—such as buckling, plastic collapse, or system-level progressive failure—$\partial\mathcal{F}$ may be non-smooth (having corners where multiple failure modes intersect), %strongly non-convex,
     or even composed of disconnected failure regions. Furthermore, the integrand $\ind_{\mathcal{F}}(\ve{x}) f_{\ve{X}}(\ve{x})$ exhibits a jump discontinuity across $\partial\mathcal{F}$, severely degrading the convergence rates of classical smooth quadrature rules.
     \item \textbf{Non-Gaussianity and Correlation:} The basic random variables $\ve{X}$ rarely follow independent Gaussian distributions. Instead, $f_{\ve{X}}(\ve{x})$ frequently exhibits heavy or bounded non-normal marginal tails (e.g., lognormal, Gumbel, or Weibull distributions) coupled through nonlinear dependence structures modeled via copulas, preventing analytical separation of variables.
 \end{enumerate}
@@ -162,8 +160,8 @@ To estimate the probability of failure $\Pf$ numerically, we draw a sequence of 
 \begin{equation}
 Y_i := \ind_{\mathcal{F}}(\ve{X}^{(i)}) = \ind[g(\ve{X}^{(i)}) \leq 0] = 
 \begin{cases}
-1, & \text{if } g(\ve{X}^{(i)}) \leq 0 \quad (\text{failure}),\\[2mm]
-0, & \text{otherwise} \quad (\text{safe}).
+1 \quad (\text{failure}) & \text{if } g(\ve{X}^{(i)}) \leq 0, \\[2mm]
+0 \quad (\text{safe}) & \text{otherwise}.
 \end{cases}
 \end{equation}
 Because the samples are independent and each trial lands in the failure domain $\mathcal{F}$ with probability $\Pf$, according to Proposition~\ref{prop:Bernoulli}, the indicators $Y_1, Y_2, \dots, Y_N$ form a sequence of i.i.d.\ Bernoulli random variables with parameter $\Pf \in (0, 1)$, denoted $Y_i \stackrel{\text{i.i.d.}}{\sim} \mathrm{Bernoulli}(\Pf)$. Each individual trial therefore has mean and variance
@@ -220,7 +218,7 @@ Dividing both sides by the standard deviation of this limiting distribution, $\s
 \sqrt{N}\,\frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)}} = \frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)/N}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } N \to \infty.
 \label{eq:mcs_clt}
 \end{equation}
-This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. (In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$). %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.)
+This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent\footnote{An estimator $T_n$ of parameter $\theta$ is said to be \emph{strongly consistent}, if it converges almost surely to the true value of the parameter, i.e., if $\Pr\big(\omega \in \Omega : \lim_{n\to\infty} T_n(\omega) = \theta\big) = 1$.} plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$. %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.
 
 \paragraph{6. Coefficient of Variation.}
 While the absolute variance $\Var(\Pfhat) \approx \Pf/N$ becomes very small when $\Pf$ is tiny, what matters in engineering design is the error relative to the magnitude of $\Pf$ itself. To measure relative dispersion on a dimensionless scale, we compute the coefficient of variation (c.o.v.) $\delta(\Pfhat)$, defined as the ratio of the standard deviation of the estimator to its expected value:
@@ -235,8 +233,8 @@ Equation~\eqref{eq:mcs_cov} exposes the central practical limitation of Crude MC
 
 %Notice that the failure count $S_N := \sum_{i=1}^N Y_i$ follows a $\mathrm{Binomial}(N, \Pf)$ distribution.\footnote{The binomial distribution is a discrete probability distribution that gives the probability of getting a specific number of ``successes'' across a set number of independent yes-or-no trials. You write it as $B(N, p)$, where $N$ is the number of trials and $p$ is the probability of success on a single trial.} For sufficiently large $N$ such that $N\Pf \gg 1$ (a standard rule of thumb is $N\Pf \geq 10$), the binomial distribution is well approximated by a Gaussian distribution via the central limit theorem~\eqref{eq:clt1}.
 
-Let $\Phi(\cdot)$ denote the cumulative distribution function of the standard normal distribution $\mathcal{N}(0,1)$, and let $z_{1 - \alpha/2} := \Phi^{-1}(1 - \alpha/2)$ be its $(1 - \alpha/2)$-quantile at significance level $\alpha \in (0, 1)$. %By Slutsky's Theorem, 
-Replacing the unknown true variance $\Pf(1 - \Pf)$ in Eq.~\eqref{eq:mcs_clt} with 
+Let $\Phi(\cdot)$ denote the cumulative distribution function of the standard normal distribution $\mathcal{N}(0,1)$, and let $z_{1 - \alpha/2} := \Phi^{-1}(1 - \alpha/2)$ be its $(1 - \alpha/2)$-quantile at significance level $\alpha \in (0, 1)$. %By Slutsky's Theorem,
+Replacing the unknown true variance $\Pf(1 - \Pf)$ in Eq.~\eqref{eq:mcs_clt} with
 %its consistent plug-in estimator 
 $\Pfhat(1 - \Pfhat)$ %preserves asymptotic normality:
 gives:
@@ -256,7 +254,7 @@ In particular, setting $\alpha = 0.05$ ($95\%$ confidence level) gives $z_{0.975
 
 \subsection{Required Number of Samples}
 
-Because structural failure probabilities span several orders of magnitude, absolute error bounds $|\Pfhat - \Pf| \leq \epsilon_{\text{abs}}$ are uninformative: an error of $10^{-4}$ is negligible if $\Pf = 10^{-1}$ but catastrophic if $\Pf = 10^{-5}$. Accuracy must therefore be specified in terms of relative error $|\Pfhat - \Pf|/\Pf$ or the coefficient of variation $\delta(\Pfhat)$.
+Because structural failure probabilities span several orders of magnitude, absolute error bounds $|\Pfhat - \Pf| \leq \epsilon_{\text{abs}}$ are uninformative: an error of $10^{-4}$ is negligible if $\Pf = 10^{-1}$ but catastrophic if $\Pf = 10^{-5}$. Accuracy must therefore be specified in terms of relative error $|\Pfhat - \Pf|/\Pf$ or the coefficient of variation $\delta(\Pfhat)$.\\
 
 \begin{proposition}[Sample Size Requirement]\label{prop:N}
 Let $\varepsilon > 0$ be a prescribed relative error tolerance and $\alpha \in (0, 1)$ be a significance level. For sufficiently large $N$, the event $\{|\Pfhat - \Pf| \leq \varepsilon \Pf\}$ holds with asymptotic probability at least $1 - \alpha$ provided that
@@ -285,11 +283,29 @@ Squaring both sides (since all quantities are strictly positive for $\Pf \in (0,
 \[
 N \geq \frac{z_{1-\alpha/2}^2 \Pf(1-\Pf)}{\varepsilon^2 \Pf^2} = \left(\frac{z_{1-\alpha/2}}{\varepsilon}\right)^2 \frac{1-\Pf}{\Pf},
 \]
-which establishes Eq.~\eqref{eq:N}. Similarly, solving Eq.~\eqref{eq:mcs_cov} for $N$ under the constraint $\delta(\Pfhat) \leq \delta_0$ directly produces Eq.~\eqref{eq:N_cov}.
+which establishes Eq.~\eqref{eq:N}. 
+
+Similarly, imposing the target coefficient of variation constraint $\delta(\Pfhat) \leq \delta_0$ on Eq.~\eqref{eq:mcs_cov} gives
+\begin{equation}
+	\delta(\Pfhat) = \sqrt{\frac{1 - \Pf}{N \Pf}} \leq \delta_0.
+\end{equation}
+Because $\Pf \in (0, 1)$, $N \geq 1$, and $\delta_0 > 0$, both sides of this inequality are strictly positive. Squaring both sides preserves the direction of the inequality, yielding
+\begin{equation}
+	\frac{1 - \Pf}{N \Pf} \leq \delta_0^2.
+\end{equation}
+Finally, multiplying both sides by $N > 0$ and dividing by $\delta_0^2 > 0$ isolates $N$ and directly yields Eq.~\eqref{eq:N_cov}:
+\begin{equation}
+	N \geq \frac{1 - \Pf}{\delta_0^2 \Pf}.
+\end{equation}
 \end{proof}
 
-\textbf{Engineering Consequence:} In structural reliability engineering, target failure probabilities for ultimate limit states typically lie within the range $\Pf \in [10^{-6}, 10^{-4}]$. % (corresponding to reliability indices $\beta = -\Phi^{-1}(\Pf) \in [3.72, 4.75]$). 
-Suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \approx 1.96$) that the estimated failure probability $\Pfhat$ lies within $\varepsilon = 0.05$ ($5\%$) of the true value $\Pf$ (equivalently, a target c.o.v.\ of $\delta_0 = \varepsilon / z_{0.975} \approx 0.0255$). The proportionality constant in Eq.~\eqref{eq:N} evaluates to $z_{0.975}^2 / \varepsilon^2 \approx 1536.64$ (or $1600$ if $z_{0.975}$ is rounded to $2$). Table~\ref{tab:mcs_samples} illustrates the resulting sample size requirements across typical reliability regimes.
+Comparing the two expressions, \eqref{eq:N} and~\eqref{eq:N_cov}, shows that setting a confidence interval half-width of $\varepsilon P_f$ at confidence level $1 - \alpha$ is mathematically identical to setting a target coefficient of variation of:
+$$\delta_0 = \frac{\varepsilon}{z_{1 - \alpha/2}}$$
+
+%For instance, a $5\%$ relative error ($\varepsilon = 0.05$) at $95\%$ confidence ($z_{0.975} \approx 1.96$) corresponds to requiring a coefficient of variation of $\delta_0 \approx 0.05 / 1.96 \approx 0.0255$ ($2.55\%$).
+
+\textbf{Engineering Consequence:} In structural reliability engineering, target failure probabilities for ultimate limit states typically lie within the range $\Pf \in [10^{-6}, 10^{-4}]$. % (corresponding to reliability indices $\beta = -\Phi^{-1}(\Pf) \in [3.72, 4.75]$).
+Suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \approx 1.96$) that the estimated failure probability $\Pfhat$ lies within $\varepsilon = 0.05$ ($5\%$) of the true value $\Pf$ (equivalently, a target c.o.v.\ of $\delta_0 = \varepsilon / z_{0.975} \approx 0.0255$). The proportionality constant in Eq.~\eqref{eq:N} evaluates to $z_{0.975}^2 / \varepsilon^2 \approx 1536.58$ (or $1600$ if $z_{0.975}$ is rounded to $2$). Table~\ref{tab:mcs_samples} illustrates the resulting sample size requirements across typical reliability regimes.
 
 \begin{table}[htbp]
 \centering
@@ -299,18 +315,48 @@ Suppose we require a $95\%$ confidence level ($\alpha = 0.05$, $z_{0.975} \appro
 \toprule
 Target $\Pf$ & Required $N$ ($z = 1.96$) & Required $N$ ($z = 2$) \\
 \midrule
-$10^{-2}$ & $1.54 \times 10^{5}$ & $1.60 \times 10^{5}$ \\
-$10^{-4}$ & $1.54 \times 10^{7}$ & $1.60 \times 10^{7}$ \\
-$10^{-6}$ & $1.54 \times 10^{9}$ & $1.60 \times 10^{9}$ \\
+$10^{-2}$ & $1.5212 \times 10^{5}$ & $1.5840 \times 10^{5}$ \\
+$10^{-3}$ & $1.5350 \times 10^{6}$ & $1.5984 \times 10^{6}$ \\
+$10^{-4}$ & $1.5364 \times 10^{7}$ & $1.5998 \times 10^{7}$ \\
+$10^{-5}$ & $1.5366 \times 10^{8}$ & $1.6000 \times 10^{8}$ \\
+$10^{-6}$ & $1.5366 \times 10^{9}$ & $1.6000 \times 10^{9}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Thus, evaluating a typical ultimate limit state requires on the order of $1.54 \times 10^{7}$ to $1.54 \times 10^{9}$ deterministic model evaluations. When each evaluation of $g(\ve{x})$ involves solving a nonlinear finite element boundary-value problem requiring seconds or minutes of CPU time, executing tens of millions to billions of analyses is computationally prohibitive.
+%import numpy as np
+%from scipy.stats import norm
+%
+%
+%Pf    = np.logspace(-2, -6, 5)
+%alpha = 0.05
+%eps   = 0.05
+%
+%z = norm.ppf(1 - alpha/2)
+%N = (z/eps)**2 * (1 - Pf)/Pf
+%print(np.c_[Pf, N])
+%
+%[[1e-02 1.52121769e+05]
+% [1e-03 1.53504694e+06]
+% [1e-04 1.53642987e+07]
+% [1e-05 1.53656816e+08]
+% [1e-06 1.53658199e+09]]
+%
+%z = 2
+%N = (z/eps)**2 * (1 - Pf)/Pf
+%print(np.c_[Pf, N])
+%[[1e-02 1.5840000e+05]
+% [1e-03 1.5984000e+06]
+% [1e-04 1.5998400e+07]
+% [1e-05 1.5999840e+08]
+% [1e-06 1.5999984e+09]]
 
-\begin{remark}
-Despite its high computational cost for rare events, Crude MCS remains indispensable when no analytical or low-order geometric approximation of the failure boundary $\partial\mathcal{F}$ is available and the dimension $d$ of the random parameter space is large. Because $\Pfhat$ is strictly unbiased and its statistical error is rigorously quantified via Proposition~\ref{prop:N}, Crude MCS results—computed on simplified models or via massive parallelization—are routinely used as the benchmark reference for validating variance reduction and surrogate modeling techniques.
-\end{remark}
+
+
+
+Thus, evaluating a typical ultimate limit state requires on the order of $1.5364 \times 10^{7}$ to $1.5366 \times 10^{9}$ deterministic model evaluations. When each evaluation of $g(\ve{x})$ involves solving a nonlinear finite element boundary-value problem requiring seconds or minutes of CPU time, executing tens of millions to billions of analyses is computationally prohibitive.
+
+Despite its high computational cost for rare events, Crude MCS remains indispensable when no analytical or low-order geometric approximation of the failure boundary $\partial\mathcal{F}$ is available and the dimension $d$ of the random parameter space is large. Because $\Pfhat$ is strictly unbiased and its statistical error is rigorously quantified via Proposition~\ref{prop:N}, Crude MCS results, computed on simplified models or via massive parallelization, are routinely used as the benchmark reference for validating variance reduction and surrogate modeling techniques.
 
 \section{Alternative methods}
 
