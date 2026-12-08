@@ -1,5 +1,5 @@
 \documentclass[12pt, letterpaper]{article}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=3cm]{geometry}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[english]{babel}
@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{hyperref}
 \usepackage{parskip}
+\usepackage[all]{nowidow} % avoid widow lines
 
 \usepackage{mathtools} 
 \mathtoolsset{showonlyrefs}
@@ -15,7 +16,7 @@
     colorlinks=true,
     linkcolor=red,
     urlcolor=red,
-    pdftitle={Structural Reliability Analysis}
+    pdftitle={Structural reliability analysis using crude Monte Carlo simulation}
 }
 
 \newtheorem{definition}{Definition}[section]
@@ -33,7 +34,7 @@
 \newcommand{\dd}{\,\mathrm{d}}
 \newcommand{\Pfhat}{\widehat{P}_f}
 
-\title{Structural Reliability Analysis}
+\title{Structural reliability analysis using crude Monte Carlo simulation}
 \author{Diego Andrés Alvarez Marín}
 \date{\today}
 
@@ -218,7 +219,7 @@ Dividing both sides by the standard deviation of this limiting distribution, $\s
 \sqrt{N}\,\frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)}} = \frac{\Pfhat - \Pf}{\sqrt{\Pf(1 - \Pf)/N}} \xrightarrow{d} \mathcal{N}(0, 1) \quad \text{as } N \to \infty.
 \label{eq:mcs_clt}
 \end{equation}
-This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent\footnote{An estimator $T_n$ of parameter $\theta$ is said to be \emph{strongly consistent}, if it converges almost surely to the true value of the parameter, i.e., if $\Pr\big(\omega \in \Omega : \lim_{n\to\infty} T_n(\omega) = \theta\big) = 1$.} plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$. %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.
+This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent\footnote{An estimator $T_n$ of parameter $\theta$ is said to be \emph{strongly consistent}, if it converges almost surely to the true value of the parameter, i.e., if $\Pr\big(\{\omega \in \Omega : \lim_{n\to\infty} T_n(\omega) = \theta\}\big) = 1$.} plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$. %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.
 
 \paragraph{6. Coefficient of Variation.}
 While the absolute variance $\Var(\Pfhat) \approx \Pf/N$ becomes very small when $\Pf$ is tiny, what matters in engineering design is the error relative to the magnitude of $\Pf$ itself. To measure relative dispersion on a dimensionless scale, we compute the coefficient of variation (c.o.v.) $\delta(\Pfhat)$, defined as the ratio of the standard deviation of the estimator to its expected value:
@@ -396,7 +397,6 @@ To overcome the $\mathcal{O}(1/\Pf)$ sample complexity of Crude Monte Carlo Simu
     \begin{itemize}
         \item First-Order Reliability Method (FORM)
         \item Second-Order Reliability Method (SORM)
-        \item Moment Methods (e.g., Third- and Fourth-Moment Methods)
     \end{itemize}
     \item \textbf{Surrogate Models (Metamodels) and Active Learning:}
     \begin{itemize}
