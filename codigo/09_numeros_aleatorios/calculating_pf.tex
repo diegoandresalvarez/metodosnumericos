@@ -149,13 +149,13 @@ Although Eq.~\eqref{eq:pf_integral} is conceptually simple, $\mathcal{F}$ lacks 
     \item \textbf{Non-Gaussianity and Correlation:} The basic random variables $\ve{X}$ rarely follow independent Gaussian distributions. Instead, $f_{\ve{X}}(\ve{x})$ frequently exhibits heavy or bounded non-normal marginal tails (e.g., lognormal, Gumbel, or Weibull distributions) coupled through nonlinear dependence structures modeled via copulas, preventing analytical separation of variables.
 \end{enumerate}
 
-\section{Crude Monte Carlo Simulation}
+\section{Crude Monte Carlo simulation}
 
 Crude Monte Carlo Simulation (MCS) provides a dimension-independent, statistical estimator for the failure probability $\Pf$. Because MCS relies strictly on point-wise evaluations of the limit state function $g(\ve{x})$, it imposes no regularity assumptions on the geometry %or topology 
 of the failure domain $\mathcal{F}$, such as smoothness, convexity, or connectedness. %—nor does it require linearizing $g(\ve{x})$ around a design point. 
 Consequently, MCS serves as the gold-standard reference solution for benchmarking approximate reliability algorithms and validating surrogate models.
 
-\subsection{Estimator Formulation and Statistical Moments}
+\subsection{Estimator formulation and statistical moments}
 
 To estimate the probability of failure $\Pf$ numerically, we draw a sequence of $N$ independent and identically distributed (i.i.d.) random vectors $\{\ve{X}^{(1)}, \ve{X}^{(2)}, \dots, \ve{X}^{(N)}\}$ from the joint probability density function $f_{\ve{X}}(\ve{x})$, yielding observed realizations $\{\ve{x}^{(i)}\}_{i=1}^N$. For each sample, we evaluate the limit state function and define a binary failure indicator:
 \begin{equation}
@@ -186,7 +186,7 @@ By the linearity of expectation, the expected value of the estimator equals the 
 \end{equation}
 Thus, $\Pfhat$ exhibits no bias: across repeated independent simulation campaigns, its average value converges on the exact $\Pf$.
 
-\paragraph{2. Exact Variance and Dimension Independence.}
+\paragraph{2. Exact variance and dimension independence.}
 Because the indicators $\{Y_i\}_{i=1}^N$ are mutually independent, the variance is:
 \begin{equation}
 \Var(\Pfhat) = \Var\left(\frac{1}{N}\sum_{i=1}^{N} Y_i\right) = \frac{1}{N^2}\sum_{i=1}^{N} \Var(Y_i) = \frac{N\Pf(1 - \Pf)}{N^2} = \frac{\Pf(1 - \Pf)}{N}.
@@ -194,14 +194,14 @@ Because the indicators $\{Y_i\}_{i=1}^N$ are mutually independent, the variance 
 \end{equation}
 In structural reliability applications, failure is a rare event ($\Pf \ll 1$), so $1 - \Pf \approx 1$ and the variance simplifies to the approximation $\Var(\Pfhat) \approx \Pf / N$. Remarkably, Eq.~\eqref{eq:mcs_variance} does not depend on the dimension $d$ of the random input vector $\ve{X}$. Unlike deterministic numerical quadrature, Crude MCS does not suffer from the ``curse of dimensionality'' in its statistical convergence rate (although the computational cost of evaluating $g(\ve{x})$ once may still grow with $d$).
 
-\paragraph{3. Mean-Square Convergence Rate.}
+\paragraph{3. Mean-square convergence rate.}
 For any unbiased estimator, the mean squared error (MSE), which is a measure of the average squared difference between the estimator and the true value, coincides with its variance:
 \begin{equation}
 \operatorname{MSE}(\Pfhat) = \E\big[(\Pfhat - \Pf)^2\big] = \underbrace{\vphantom{\big(}\Var(\Pfhat)}_{\text{variance}} + \underbrace{\big(\E[\Pfhat] - \Pf\big)^2}_{\text{bias}^2} = \frac{\Pf(1 - \Pf)}{N} = \mathcal{O}(N^{-1}).
 \end{equation}
 The first equality is the bias--variance decomposition (see \url{https://en.wikipedia.org/wiki/Mean_squared_error} for a demonstration). Taking the square root shows that the root-mean-square error (RMSE), $\sqrt{\Var(\Pfhat)}$, decays at the rate $\mathcal{O}(N^{-1/2})$. Practically, this means that reducing the standard error by half requires quadrupling the number of structural evaluations $N$.
 
-\paragraph{4. Strong Consistency.}
+\paragraph{4. Strong consistency.}
 Since $\E[Y_i] = \Pf < \infty$ and the indicators $\{Y_i\}_{i=1}^N$ are i.i.d., the Strong Law of Large Numbers guarantees that the sample average converges almost surely to the true expectation as the sample size grows:
 \begin{equation}
 \Pfhat = \frac{1}{N}\sum_{i=1}^{N} Y_i \xrightarrow{\text{a.s.}} \Pf \quad \text{as } N \to \infty.
@@ -221,7 +221,7 @@ Dividing both sides by the standard deviation of this limiting distribution, $\s
 \end{equation}
 This result requires no additional modeling assumptions; it is simply the standardized Central Limit Theorem applied to a Bernoulli sample mean, and it forms the mathematical basis for constructing normal-approximation confidence intervals for $\Pf$. In practice, because $\Pf$ is unknown, $\sqrt{\Pf(1-\Pf)}$ is replaced by its consistent\footnote{An estimator $T_n$ of parameter $\theta$ is said to be \emph{strongly consistent}, if it converges almost surely to the true value of the parameter, i.e., if $\Pr\big(\{\omega \in \Omega : \lim_{n\to\infty} T_n(\omega) = \theta\}\big) = 1$.} plug-in estimate $\sqrt{\Pfhat(1-\Pfhat)}$. %; since $p \mapsto \sqrt{p(1-p)}$ is continuous and nonzero on $(0,1)$, Slutsky's theorem ensures that Eq.~\eqref{eq:mcs_clt} remains valid.
 
-\paragraph{6. Coefficient of Variation.}
+\paragraph{6. Coefficient of variation.}
 While the absolute variance $\Var(\Pfhat) \approx \Pf/N$ becomes very small when $\Pf$ is tiny, what matters in engineering design is the error relative to the magnitude of $\Pf$ itself. To measure relative dispersion on a dimensionless scale, we compute the coefficient of variation (c.o.v.) $\delta(\Pfhat)$, defined as the ratio of the standard deviation of the estimator to its expected value:
 \begin{equation}
 \delta(\Pfhat) := \frac{\sqrt{\Var(\Pfhat)}}{\E[\Pfhat]} = \frac{\sqrt{\Pf(1 - \Pf)/N}}{\Pf} = \sqrt{\frac{1 - \Pf}{N\Pf}} \approx \frac{1}{\sqrt{N\Pf}}.
@@ -230,7 +230,7 @@ While the absolute variance $\Var(\Pfhat) \approx \Pf/N$ becomes very small when
 Equation~\eqref{eq:mcs_cov} exposes the central practical limitation of Crude MCS in structural reliability: when $\Pf$ is very small, the relative error $\delta(\Pfhat)$ remains large unless the expected number of observed failures $N\Pf$ is sufficiently large. %In that rare-event regime, both the relative precision and the normal approximation deteriorate rapidly, motivating the variance-reduction and surrogate-modeling techniques introduced later.
 
 
-\subsection{Asymptotic Confidence Intervals and Sample Complexity}
+\subsection{Asymptotic confidence intervals and sample complexity}
 
 %Notice that the failure count $S_N := \sum_{i=1}^N Y_i$ follows a $\mathrm{Binomial}(N, \Pf)$ distribution.\footnote{The binomial distribution is a discrete probability distribution that gives the probability of getting a specific number of ``successes'' across a set number of independent yes-or-no trials. You write it as $B(N, p)$, where $N$ is the number of trials and $p$ is the probability of success on a single trial.} For sufficiently large $N$ such that $N\Pf \gg 1$ (a standard rule of thumb is $N\Pf \geq 10$), the binomial distribution is well approximated by a Gaussian distribution via the central limit theorem~\eqref{eq:clt1}.
 
@@ -253,7 +253,7 @@ In particular, setting $\alpha = 0.05$ ($95\%$ confidence level) gives $z_{0.975
 %If $N$ is too small relative to $1/\Pf$, it is likely that no failures are observed ($N_F = 0$), giving $\Pfhat = 0$. In this regime, Eq.~\eqref{eq:mcs_ci} degenerates to the trivial interval $[0, 0]$, which underestimates uncertainty. When $N_F = 0$, an exact one-sided upper confidence bound at level $1 - \alpha$ is obtained directly from the binomial survival probability $\Pr(N_F = 0) = (1 - \Pf)^N = \alpha$, yielding $\Pf \leq 1 - \alpha^{1/N} \approx -\ln(\alpha)/N$. For $\alpha = 0.05$, this gives the well-known ``Rule of Three'': $\Pf \lesssim 3/N$.
 %\end{remark}
 
-\subsection{Required Number of Samples}
+\subsection{Required number of samples}
 
 Because structural failure probabilities span several orders of magnitude, absolute error bounds $|\Pfhat - \Pf| \leq \epsilon_{\text{abs}}$ are uninformative: an error of $10^{-4}$ is negligible if $\Pf = 10^{-1}$ but catastrophic if $\Pf = 10^{-5}$. Accuracy must therefore be specified in terms of relative error $|\Pfhat - \Pf|/\Pf$ or the coefficient of variation $\delta(\Pfhat)$.\\
 
@@ -381,7 +381,7 @@ Despite its high computational cost for rare events, Crude MCS remains indispens
 To overcome the $\mathcal{O}(1/\Pf)$ sample complexity of Crude Monte Carlo Simulation when evaluating rare failure events or computationally expensive limit state functions, several specialized reliability methods have been developed. These methods generally fall into three categories: variance reduction techniques, analytical/asymptotic approximations, and surrogate-assisted approaches.
 
 \begin{itemize}
-    \item \textbf{Variance Reduction Simulation Techniques:}
+    \item \textbf{Variance reduction simulation techniques:}
     \begin{itemize}
         \item Importance Sampling (IS) and Adaptive Importance Sampling (AIS)
         \item Subset Simulation (SS)
@@ -393,7 +393,7 @@ To overcome the $\mathcal{O}(1/\Pf)$ sample complexity of Crude Monte Carlo Simu
         \item Quasi-Monte Carlo (QMC) and Randomized Quasi-Monte Carlo (RQMC) using low-discrepancy sequences (e.g., Sobol', Halton)
         \item Local Domain Monte Carlo Simulation
     \end{itemize}
-    \item \textbf{Analytical and Asymptotic Approximation Methods:}
+    \item \textbf{Analytical and asymptotic approximation methods:}
     \begin{itemize}
         \item First-Order Reliability Method (FORM)
         \item Second-Order Reliability Method (SORM)
